@@ -7,7 +7,7 @@ import streamlit as st
 
 st.set_page_config(page_title="Talentra | LinkedIn & Admin Hub", layout="wide")
 
-DEFAULT_LOCAL_DB_URL = "postgresql://postgres:2005@localhost:5433/postgres"
+DEFAULT_LOCAL_DB_URL = "postgresql://postgres:PASSWORD@localhost:5433/postgres"
 
 
 def get_db_url() -> str:
