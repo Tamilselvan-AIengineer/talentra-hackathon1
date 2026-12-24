@@ -467,11 +467,19 @@ else:
     st.title("Talentra Admin & Governance Console")
     st.caption("Pipeline telemetry, append-only wallet ledger, gig assignments, and immutable audit trail.")
 
+    total_users = int(run_query("SELECT COUNT(*) AS c FROM app_user WHERE deleted_at IS NULL")["c"].iloc[0])
+    open_jobs = int(run_query("SELECT COUNT(*) AS c FROM job_requirement WHERE status = 'OPEN' AND deleted_at IS NULL")["c"].iloc[0])
+    total_apps = int(run_query("SELECT COUNT(*) AS c FROM job_application")["c"].iloc[0])
+    wallet_df = run_query(
+        "SELECT COALESCE(SUM(amount), 0) AS s FROM wallet_ledger WHERE currency_code = 'INR'"
+    )
+    wallet_volume = float(wallet_df["s"].iloc[0]) if not wallet_df.empty else 0.0
+
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Total Users", int(run_query("SELECT COUNT(*) AS c FROM app_user WHERE deleted_at IS NULL")["c"].iloc[0]))
-    k2.metric("Open Job Requirements", int(run_query("SELECT COUNT(*) AS c FROM job_requirement WHERE status = 'OPEN' AND deleted_at IS NULL")["c"].iloc[0]))
-    k3.metric("Total Applications", int(run_query("SELECT COUNT(*) AS c FROM job_application")["c"].iloc[0]))
-    k4.metric("Wallet Ledger Volume (INR)", f"{float(run_query(\"SELECT COALESCE(SUM(amount), 0) AS s FROM wallet_ledger WHERE currency_code = 'INR'\")['s'].iloc[0]):,.0f}")
+    k1.metric("Total Users", total_users)
+    k2.metric("Open Job Requirements", open_jobs)
+    k3.metric("Total Applications", total_apps)
+    k4.metric("Wallet Ledger Volume (INR)", f"{wallet_volume:,.0f}")
 
     c_left, c_right = st.columns(2)
     with c_left:
@@ -551,3 +559,4 @@ else:
             """
         )
         st.dataframe(audit_df, use_container_width=True)
+        
